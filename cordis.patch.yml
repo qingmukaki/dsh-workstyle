@@ -4,6 +4,8 @@
       config:
         level: balanced
         models: [deepseek]
+        # Optional DSH pre-dispatch approval; no approval service means denial.
+        confirmActions: false
         # Optional: quietSteps, quietSeconds, maxNotices, maxChars, turnChars
         modules:
           intent: true

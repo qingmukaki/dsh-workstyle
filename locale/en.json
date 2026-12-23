@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Workstyle · Work habits",
-    "description": "Task-aware planning, updates, questions, verification and handoff for DeepSeek. Three levels and twelve switches. Use #quiet to skip dynamic notices for the turn. Advisory only: no file deletion or permission enforcement."
+    "description": "Scope-aware planning, follow-up, progress, stop cues and final-revision checks for DeepSeek. Three levels and twelve switches. #quiet skips notices for the turn. Advisory by default; optional host approval for selected actions."
   }
 }

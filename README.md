@@ -1,8 +1,10 @@
-# Workstyle · 工作习惯增强器 1.0.0
+# Workstyle · 工作习惯增强器 1.1.0
 
 面向 DeepSeek Harness 主会话的独立 Host 插件。它把简短工作守则放在系统提示中，在模型已有的工作步骤之间检查实际事件，用一条合并的建议提醒模型。它不替模型回答、不执行工具、不操作文件、不主动请求新的一轮推理。
 
 **建议先用均衡档。** 闲聊和简单问题通常没有动态通知。真正的进度是模型向你说明了新进展，真正的清单是模型调用了原生工具；看见 Workstyle 通知本身不等于完成了这两件事。
+
+1.1 会把用户限制放在默认习惯前面。比如「创建一个独立网页，不复用本地文件，不需要运行测试」会优先提示交付范围，不要求运行测试。模型已经写完文件还转向调试设备时，会提醒重新判断必要性。清单不变时会有限次跟进，重复粘贴同一状态不算推进。
 
 ## 直接安装
 
@@ -12,7 +14,7 @@
 https://github.com/qingmukaki/dsh-workstyle/releases/latest/download/dsh-workstyle.tgz
 ```
 
-[下载最新版 TGZ](https://github.com/qingmukaki/dsh-workstyle/releases/latest/download/dsh-workstyle.tgz) · [固定 v1.0.0](https://github.com/qingmukaki/dsh-workstyle/releases/download/v1.0.0/dsh-workstyle.tgz) · [发布历史](https://github.com/qingmukaki/dsh-workstyle/releases) · [更新记录](CHANGELOG.md) · [测试说明](CHECKS.md)
+[下载最新版 TGZ](https://github.com/qingmukaki/dsh-workstyle/releases/latest/download/dsh-workstyle.tgz) · [固定 v1.1.0](https://github.com/qingmukaki/dsh-workstyle/releases/download/v1.1.0/dsh-workstyle.tgz) · [回退 v1.0.0](https://github.com/qingmukaki/dsh-workstyle/releases/download/v1.0.0/dsh-workstyle.tgz) · [发布历史](https://github.com/qingmukaki/dsh-workstyle/releases) · [更新记录](CHANGELOG.md) · [测试说明](CHECKS.md)
 
 `latest` 表示当前正式发布版，并不使已安装的插件自动升级。依赖缓存、重装或需要复现旧版时，请从发布页复制带版本号的 TGZ 链接。若宿主不支持直接更新压缩包来源，请先保留自己的配置，再通过管理器更换版本。
 
@@ -30,6 +32,8 @@ https://github.com/qingmukaki/dsh-workstyle/releases/latest/download/dsh-worksty
 | 你说 | 默认处理 |
 |---|---|
 | 先给方案 / 只读检查 | 强调先列影响与证据，不提示实际修改 |
+| 免测试 / 不预览 / 不安装 | 不催对应操作。免预览不等同于不做用户指定的其他测试 |
+| 不复用本地文件 / 不使用外部图片 | 作为独立约束提醒，不把限制理解成禁止写新文件 |
 | 继续 / 好，做 | 前者核对上轮进度并沿用范围；后者作为明确切换到实施的线索，原限制仍要核实 |
 | 最小改动 / 不改原件 | 限定改动范围；同时要求合并或导出时提醒另做成品 |
 | 边做边说 / 只给结果 | 提高或关闭一般进度提醒；不改变宿主的权限要求 |
@@ -47,11 +51,19 @@ https://github.com/qingmukaki/dsh-workstyle/releases/latest/download/dsh-worksty
 
 | 档位 | 静默工作步 / 秒 | 每轮最多条数 | 单条 / 每轮动态字符 |
 |---|---:|---:|---:|
-| light 简洁 | 4 / 90 | 3 | 220 / 560 |
-| balanced 均衡 | 2 / 45 | 5 | 290 / 1050 |
-| strict 严格 | 2 / 30 | 8 | 390 / 1850 |
+| light 简洁 | 4 / 90 | 7 | 220 / 850 |
+| balanced 均衡 | 2 / 45 | 11 | 290 / 1500 |
+| strict 严格 | 2 / 30 | 12 | 390 / 2100 |
 
-可以在 `level` 同级手动设置 `quietSteps`（1–12）、`quietSeconds`（15–600）、`maxNotices`（0–12）、`maxChars`（125–600）、`turnChars`（0–3600）。数量或总字符设为 0 时只有常驻守则。统计单位是 JavaScript 字符串长度，不是 Token 或费用上限。多个并行工具只记一个工作步；时长仅在下一个正常步骤开始时检查，不会打断等待或定时唤醒。
+可以在 `level` 同级手动设置 `quietSteps`（1–12）、`quietSeconds`（15–600）、`maxNotices`（0–12）、`maxChars`（125–600）、`turnChars`（0–3600）。数量或总字符设为 0 时关闭动态文字。统计单位是 JavaScript 字符串长度，不是 Token 或费用上限。多个并行工具只记一个工作步；时长仅在下一个正常步骤开始时检查，不会打断等待或定时唤醒。
+
+静默阈值是**候选条件，不是定时保证**。三档起始普通额度为 2 / 3 / 4 条，随有效工作步和经过时间逐步释放。异常可以提前使用部分额度。默认留出最后一条和部分字符供关键变更、异常或交付使用；已用尽上限后不再注入。清单有实质状态变化才重置跟进；未响应时逐步间隔 4、10、18 个工作步，仍受总预算限制。
+
+### 可选操作确认
+
+默认 `confirmActions: false`，只通过守则和已有步骤间的提醒建议模型在必要时先问。**这不能阻止同一步已经发出的调用**。希望在一部分具体调用前再经宿主审批，可在包内将 `confirmActions` 改为 `true`，并保持 `modules.ask: true`。开启前确认该宿主能弹出审批；如无审批服务或当前模式不接受审批，相关调用可能直接被拒。`#安静`、文字预算与审批无关。
+
+该选项使用 `tools/pre-execute`，只对选中模型的主会话、能识别的模型工具步起作用。覆盖部分直接设备设置、应用强停、屏幕电源键、模型健康检查/修复及显式指定模型引擎的搜索。不会修改下游既有拒绝、取消或审批，也不会代用户批准。仅做有限模式匹配，不能推断实际费用、覆盖所有脚本和工具或替代宿主权限。临时设置只记录有限的键值摘要，读不到原值时不会把猜测的重置当作恢复。
 
 ## 十二项开关
 
@@ -64,15 +76,15 @@ https://github.com/qingmukaki/dsh-workstyle/releases/latest/download/dsh-worksty
 | progress 进度 | 观察公开文本、阶段完成与静默，建议汇报后继续而非只说一句停下 |
 | ask 决策 | 显式确认点、资料调查后、关键歧义与受阻时提示按需提问；优先 `ask_user_question` |
 | judgment 独立判断 | 提醒区分明确需求、错误验收、证据和推断；检索片段不等于读过原文 |
-| execution 执行 | 提醒查现状、最小改动、批量试样；仅建议，不是写入拦截器 |
+| execution 执行 | 提醒查现状、最小改动、批量试样；发现不必要的扩展操作时提示收尾 |
 | workspace 现场 | 记录文件操作信号、新建标记、疑似临时项和未见收尾的作业；绝不自动删除 |
 | recovery 排错 | 按步骤归并失败，区分重复调用与同工具不同参数，提示核查部分生效、换诊断方法 |
-| verify 验证 | 回读按路径匹配；功能检查单独记，改动后使旧检查失效；提醒回归和边界 |
+| verify 验证 | 按路径关联回读和部分截图；功能检查单独记录，改动后旧证据失效；提示核查结构化异常 |
 | context 上下文 | 针对继续、变更与压缩提示核对旧要求、有效限制、未完数量及部分结构化线索 |
 | style 表达 | 用户语言、结论在前、编号与窄表格，遵循输出格式 |
 | handoff 交付 | 结合实测、成品和清单信号提醒收尾；已写入不代表已运行 |
 
-场景规则覆盖代码、插件、调研、数据、文档、批量、文件和决策。优先合并范围、冲突、变更和故障，按剩余预算选择场景建议，不把整本手册反复附到对话。识别部分既有 Todo 和进展通知来源；无法发现所有第三方机制，若出现重复可关掉对应模块。
+场景规则覆盖网页与动画创作、代码、插件、调研、数据、文档、批量、文件和决策。优先合并范围、冲突、变更和故障，按剩余预算选择场景建议，不把整本手册反复附到对话。识别部分既有 Todo 和进展通知来源；无法发现所有第三方机制，若出现重复可关掉对应模块。
 
 ## 使用边界
 

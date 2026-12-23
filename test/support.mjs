@@ -13,7 +13,10 @@ export const nativeTools=['todo_write','ask_user_question','bash','read','edit',
 export function newHost(config={},tools=nativeTools) {
   const host={warnings:[],section:null,fn:null};
   apply({systemPrompt:{section(s){host.section=s;}},tools:{get:n=>tools.includes(n)?{name:n}:undefined},
-    logger:{warn:t=>host.warnings.push(t)},on:(name,fn)=>{if(name==='agent/pre-step')host.fn=fn;}},config);
+    logger:{warn:t=>host.warnings.push(t)},on:(name,fn)=>{
+      if(name==='agent/pre-step')host.fn=fn;
+      if(name==='tools/pre-execute')host.gate=fn;
+    }},config);
   return host;
 }
 export function run(config={},opts={}) {

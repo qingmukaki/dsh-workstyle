@@ -43,10 +43,11 @@ const append={surfaceOp:'append'};
 const notes=[];let step=0,turn=1;
 try {
   for(const p of [SessionDataService,SessionProjectionRegistry,SystemPrompt]) fibers.push(await ctx.plugin(p,{}));
-  fibers.push(await ctx.plugin(plugin,row.config));
+  fibers.push(await ctx.plugin(plugin,{...row.config,confirmActions:true}));
   const h=core.buildSessionHeader('offline-workstyle-v1');
   const session=Session.fromData(new ArraySessionData(core.checkSessionLog(h.id,h,[],undefined,'snapshot'),ctx.sessionData),{mode:'create'});
   const agent={session},signal=new AbortController().signal;
+  const approval=()=>ctx.waterfall('tools/pre-execute',{agent,signal,toolStep:{},name:'model_health_check',arguments:{}},async()=>({kind:'allow'}));
   const base=principles(settings(row.config));
   const assembly=async(model=modelSelection.model)=>ctx.systemPrompt.assemble({session,agent,signal,modelSelection:{...modelSelection,model}});
   assert.ok(!renderPrompt(await assembly('other-route')).includes(base));
@@ -80,6 +81,7 @@ try {
   }
   session.append('turn/start',{turn});
   await play('请先复现再修复脚本并验证',['todo_write'],'先检查脚本。',['in_progress','pending']);
+  assert.equal((await approval()).kind,'ask');
   await play('',['read']);await play('',['read']);await play('',['edit'],'找到原因，正在修正。');
   await play('',['read','bash']);await play('',['todo_write'],'',['completed','completed']);await play('',[],'已核对。');
   session.append('turn/end',{turn,reason:{kind:'completed'}});
@@ -94,6 +96,7 @@ try {
   assert.ok(notes.some(([i,v])=>i===5&&v.includes('verify')));
   assert.ok(notes.every(([i])=>i<8));
   await fibers.pop().dispose();
+  assert.equal((await approval()).kind,'allow');
   assert.ok(!renderPrompt(await assembly()).includes(base));
   const prev={kind:'enter',messages:[user('#协作 先检查再修复')]};
   assert.equal(await ctx.waterfall('agent/pre-step',{agent,modelSelection,turn,step,signal},async()=>prev),prev);
