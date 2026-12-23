@@ -1,0 +1,14 @@
+{
+  "name": "@local/dsh-workstyle-v1",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Workstyle: task-aware work habits for DeepSeek Harness",
+  "repository": { "type": "git", "url": "git+https://github.com/qingmukaki/dsh-workstyle.git" },
+  "homepage": "https://github.com/qingmukaki/dsh-workstyle#readme",
+  "bugs": { "url": "https://github.com/qingmukaki/dsh-workstyle/issues" },
+  "type": "module",
+  "engines": { "dsh": "^0.3.0-rc.4" },
+  "exports": { ".": "./index.js", "./locale/*.json": "./locale/*.json", "./icon": "./icon.svg" },
+  "dsh": { "bundle": { "patch": "./cordis.patch.yml" } },
+  "files": ["index.js", "lib/*.js", "test/*.mjs", "cordis.patch.yml", "icon.svg", "locale/*.json", "README.md", "CHECKS.md", "CHANGELOG.md"]
+}

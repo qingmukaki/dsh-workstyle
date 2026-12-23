@@ -1,0 +1,20 @@
+- insert:
+    - id: workstyle-v1
+      name: '@local/dsh-workstyle-v1'
+      config:
+        level: balanced
+        models: [deepseek]
+        # Optional: quietSteps, quietSeconds, maxNotices, maxChars, turnChars
+        modules:
+          intent: true
+          plan: true
+          progress: true
+          ask: true
+          judgment: true
+          execution: true
+          workspace: true
+          recovery: true
+          verify: true
+          context: true
+          style: true
+          handoff: true
