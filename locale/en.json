@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Workstyle · Work habits",
-    "description": "Scope-aware planning, follow-up, progress, stop cues and final-revision checks for DeepSeek. Three levels and twelve switches. #quiet skips notices for the turn. Advisory by default; optional host approval for selected actions."
+    "description": "For DeepSeek main sessions by default. On multi-step tasks, state the goal and next action before detailed planning. Follow progress, issues and handoff. #quiet skips notices for the turn. Optional host approval is off by default."
   }
 }

@@ -91,7 +91,8 @@ try {
   core.checkSessionLog(h.id,h,events,undefined,'snapshot');
   const sys=events.filter(e=>e.type==='system/message' && e.data.message.content.some(b=>b.text?.includes(base)));
   assert.equal(sys.length,1);assert.equal(events.filter(e=>e.type==='todo/write').length,2);
-  assert.ok(notes.some(([i,v])=>i===1&&v.includes('start')));
+  assert.deepEqual(notes.find(([i])=>i===1)?.[1],['intro','start']);
+  assert.deepEqual(notes.find(([i])=>i===2)?.[1],['focus','code']);
   assert.ok(notes.some(([i,v])=>i===4&&v.includes('report')));
   assert.ok(notes.some(([i,v])=>i===5&&v.includes('verify')));
   assert.ok(notes.every(([i])=>i<8));
